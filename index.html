@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 1 — Shedding the Survival Identity</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08050F;--bgMid:#0F0818;--dark:#0A041A;
+  --lav:#CFAEDC;--pink:#FA9CE0;--mag:#E14DA8;
+  --txt:#F0E8F8;--txtSec:#D4C0E8;--txtMuted:#A888C8;--txtFaded:#7A5898;--txtQuiet:#5A3878;
+  --border:rgba(207,174,220,0.12);--card:rgba(20,8,40,0.85);
+  --pink-grad:linear-gradient(135deg,#E14DA8,#FA9CE0);
+}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--txtSec);min-height:100vh}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(207,174,220,0.2)}
+input,textarea{color-scheme:dark;font-family:'Montserrat',sans-serif}
+button{cursor:pointer}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:var(--dark);text-align:center;padding:44px 24px 32px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:180%;height:180%;background:radial-gradient(circle at 60% 40%,rgba(225,77,168,0.07),transparent 55%);pointer-events:none}
+.hero-inner{position:relative}
+.eyebrow{font-size:8px;font-weight:700;letter-spacing:1.8px;color:var(--mag);text-transform:uppercase;margin-bottom:10px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:30px;color:var(--txt);line-height:1.2}
+.hero h1 em{color:var(--pink);font-style:italic;font-weight:400}
+.hero p{font-size:12px;color:var(--txtMuted);margin-top:10px;line-height:1.7;max-width:400px;margin-left:auto;margin-right:auto}
+
+/* PROGRESS */
+.progress-bar{background:var(--dark);padding:10px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.progress-label{font-size:8px;font-weight:700;color:var(--txtQuiet);letter-spacing:1px;text-transform:uppercase;flex-shrink:0}
+.progress-track{flex:1;height:4px;background:rgba(207,174,220,0.1);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;background:var(--pink-grad);transition:width .5s}
+.progress-pct{font-size:9px;font-weight:700;color:var(--mag);flex-shrink:0}
+
+/* MAIN */
+.main{max-width:680px;margin:0 auto;padding:28px 20px 80px}
+
+/* DAY HEADER CARD */
+.day-header{position:relative;overflow:hidden;background:var(--dark);border-radius:14px;border:1px solid var(--border);margin-bottom:20px;padding:28px 24px}
+.day-header canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.day-header-inner{position:relative}
+.day-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--txt);line-height:1.2;margin-bottom:12px}
+.day-title em{color:var(--pink);font-style:italic}
+.day-intro{font-size:13px;color:var(--txtSec);line-height:1.75}
+
+/* SECTION LABEL */
+.section-label{display:flex;align-items:center;gap:8px;margin-bottom:12px;margin-top:24px}
+.section-label.video span{color:var(--mag);font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+.section-label.exercise span{color:var(--lav);font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+
+/* VIDEO */
+.video-player{margin-bottom:12px;border-radius:14px;border:1px solid var(--border);background:var(--card);overflow:hidden}
+.video-header{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border)}
+.video-icon{font-size:16px}
+.video-label{font-size:11px;font-weight:700;color:var(--lav)}
+.video-embed{position:relative;padding-bottom:56.25%;height:0;overflow:hidden}
+.video-embed iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none}
+
+/* EXERCISE CARD */
+.ex-card{margin-bottom:10px;border-radius:14px;border:1px solid var(--border);background:var(--card);overflow:hidden;transition:border-color .2s}
+.ex-card.open{border-color:var(--lav);box-shadow:0 0 20px rgba(207,174,220,0.1)}
+.ex-header{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer}
+.ex-check{width:24px;height:24px;border-radius:50%;flex-shrink:0;background:rgba(207,174,220,0.08);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;transition:all .2s}
+.ex-check.done{background:var(--pink-grad);border-color:var(--mag)}
+.ex-title{flex:1;font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--txt)}
+.ex-card.open .ex-title{color:var(--lav)}
+.ex-arrow{font-size:11px;color:var(--txtQuiet)}
+.ex-body{padding:0 18px 18px}
+
+/* EXERCISE CONTENT */
+.ex-prompt{font-size:13px;color:var(--txtSec);line-height:1.75;margin-bottom:12px}
+.ex-journal-prompt{font-size:13px;color:var(--pink);line-height:1.75;font-style:italic;margin-bottom:12px}
+.ex-textarea{width:100%;font-size:13px;color:var(--txt);background:rgba(207,174,220,0.06);border:1px solid var(--border);border-radius:10px;padding:12px 16px;outline:none;resize:vertical;line-height:1.7;margin-top:4px}
+.ex-input{width:100%;font-size:13px;color:var(--txt);background:rgba(207,174,220,0.06);border:1px solid var(--border);border-radius:8px;padding:10px 14px;outline:none}
+
+/* NUM ROW */
+.num-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.num-badge{width:28px;height:28px;border-radius:50%;background:var(--pink-grad);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+
+/* FILL BLANKS */
+.fill-box{padding:18px 20px;background:rgba(207,174,220,0.05);border-radius:12px;border:1px solid var(--border);margin-top:12px}
+.fill-sentence{font-size:13px;color:var(--txtSec);line-height:1.75;font-style:italic;margin-bottom:16px}
+.fill-sentence em{color:var(--pink);font-style:normal}
+.fill-field-label{font-size:8px;font-weight:700;letter-spacing:1.2px;color:var(--txtQuiet);text-transform:uppercase;margin-bottom:4px}
+
+/* SAVE BTN */
+.save-btn{margin-top:14px;font-size:11px;font-weight:700;color:#fff;background:var(--pink-grad);border:none;border-radius:50px;padding:9px 22px;box-shadow:0 4px 16px rgba(225,77,168,0.25);transition:all .2s}
+.save-btn.saved{background:rgba(207,174,220,0.3);box-shadow:none}
+
+/* EXAMPLES */
+.examples-toggle{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--lav);background:rgba(207,174,220,0.1);border:1px solid var(--border);border-radius:50px;padding:7px 16px;margin-top:14px}
+.examples-list{margin-top:10px;display:none;flex-direction:column;gap:8px}
+.example-item{background:rgba(207,174,220,0.05);border-radius:10px;border:1px solid var(--border);padding:12px 16px}
+.example-title{font-size:12px;font-weight:700;color:var(--lav);margin-bottom:4px}
+.example-body{font-size:12px;color:var(--txtMuted);line-height:1.6}
+
+/* COMPLETE */
+.complete-card{margin-top:24px;position:relative;overflow:hidden;background:var(--dark);border-radius:14px;border:1px solid var(--lav);padding:32px 24px;text-align:center;box-shadow:0 0 40px rgba(207,174,220,0.15);display:none}
+.complete-card canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.complete-inner{position:relative}
+.complete-accent{font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;color:var(--pink);margin-bottom:12px;letter-spacing:1px}
+.complete-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--txt);line-height:1.3;margin-bottom:10px}
+.complete-title em{color:var(--pink);font-style:italic}
+.complete-body{font-size:13px;color:var(--txtSec);line-height:1.7;margin-bottom:16px}
+.complete-next{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--pink-grad);border:none;border-radius:50px;padding:11px 28px;box-shadow:0 4px 16px rgba(225,77,168,0.3);text-decoration:none}
+
+/* FOOTER */
+.footer{background:var(--dark);padding:12px 24px;text-align:center;border-top:1px solid var(--border);font-size:8px;font-weight:700;letter-spacing:1.2px;color:var(--txtQuiet);text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="eyebrow">The Baddie Society · Identity Detox</div>
+    <h1>Day 1 — <em>Shedding the Survival Identity</em></h1>
+    <p>Before we build the new, we have to see what's actually here. Not who you're supposed to be. Who you actually are — patterns, power, and all.</p>
+  </div>
+</div>
+
+<div class="progress-bar">
+  <span class="progress-label">Day 1 Progress</span>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <span class="progress-pct" id="progress-pct">0/3 · 0%</span>
+</div>
+
+<div class="main">
+
+  <!-- DAY HEADER -->
+  <div class="day-header">
+    <canvas id="day-canvas"></canvas>
+    <div class="day-header-inner">
+      <div class="eyebrow">WHO AM I WITHOUT THE ARMOR?</div>
+      <div class="day-title">Day 1 — <em>Shedding the Survival Identity</em></div>
+      <div class="day-intro">The woman you've been performing as kept you safe. She was strategic. She was necessary. But she is not the woman who builds the life you actually want. Today we start to see her clearly — so you can finally choose to let her go.</div>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div class="section-label video"><span>🧘‍♀️</span><span>Activation Meditation</span></div>
+
+  <div class="video-player">
+    <div class="video-header">
+      <span class="video-icon">🧘‍♀️</span>
+      <div class="video-label">Day 1 Activation Meditation</div>
+    </div>
+    <div class="video-embed">
+      <iframe src="https://www.youtube.com/embed/4-RdYeGBBAY" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- EXERCISES -->
+  <div class="section-label exercise"><span>✦</span><span>Exercises</span></div>
+
+  <!-- EX 1 -->
+  <div class="ex-card" id="card-d1e1">
+    <div class="ex-header" onclick="toggleEx('d1e1')">
+      <div class="ex-check" id="chk-d1e1"></div>
+      <div class="ex-title">Exercise 1 — My Disempowering Patterns</div>
+      <span class="ex-arrow" id="arr-d1e1">▼</span>
+    </div>
+    <div class="ex-body" id="body-d1e1" style="display:none">
+      <p class="ex-prompt">Think about situations in your life right now that disempower you. Things people say or do that make you feel small. Ways you abandon yourself to keep the peace. Write them all down without filtering.</p>
+      <p class="ex-journal-prompt">Where in my life am I still giving my power away? In relationships? Business? Family? My own inner dialogue?</p>
+      <textarea class="ex-textarea" id="field-d1e1" rows="6" placeholder="Write here..."></textarea>
+      <button class="save-btn" id="sbtn-d1e1" onclick="saveEx('d1e1')">Save</button>
+      <button class="examples-toggle" onclick="toggleExamples(this)">▼ See examples</button>
+      <div class="examples-list">
+        <div class="example-item">
+          <div class="example-title">Agreeing to things you don't actually want to do</div>
+          <div class="example-body">Saying yes to plans, projects, or conversations because you don't want to disappoint someone — even though your body is already saying no.</div>
+        </div>
+        <div class="example-item">
+          <div class="example-title">Second-guessing yourself after you speak</div>
+          <div class="example-body">Sharing an idea, boundary, or truth... then replaying the conversation later, wondering if you were "too much," "too direct," or "should've said it differently."</div>
+        </div>
+        <div class="example-item">
+          <div class="example-title">Staying quiet to keep the peace</div>
+          <div class="example-body">Holding back your real thoughts or feelings because it feels easier than dealing with discomfort, conflict, or being misunderstood.</div>
+        </div>
+        <div class="example-item">
+          <div class="example-title">Letting other people's moods dictate your energy</div>
+          <div class="example-body">Feeling smaller, tense, or off after interacting with someone who is dismissive, critical, or emotionally unavailable.</div>
+        </div>
+        <div class="example-item">
+          <div class="example-title">Shrinking your desires to seem reasonable</div>
+          <div class="example-body">Downplaying what you actually want — more freedom, more money, more space — so you don't feel judged or "too ambitious."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EX 2 -->
+  <div class="ex-card" id="card-d1e2">
+    <div class="ex-header" onclick="toggleEx('d1e2')">
+      <div class="ex-check" id="chk-d1e2"></div>
+      <div class="ex-title">Exercise 2 — 5 Things That Actually Define Me</div>
+      <span class="ex-arrow" id="arr-d1e2">▼</span>
+    </div>
+    <div class="ex-body" id="body-d1e2" style="display:none">
+      <p class="ex-prompt">Not what other people believe about you. Not the roles you play. What do YOU believe defines who you are at your core? Write 5 things.</p>
+      <div style="margin-top:14px">
+        <div class="num-row"><div class="num-badge">1</div><input class="ex-input" id="field-d1e2-0" placeholder="I am..." /></div>
+        <div class="num-row"><div class="num-badge">2</div><input class="ex-input" id="field-d1e2-1" placeholder="I am..." /></div>
+        <div class="num-row"><div class="num-badge">3</div><input class="ex-input" id="field-d1e2-2" placeholder="I am..." /></div>
+        <div class="num-row"><div class="num-badge">4</div><input class="ex-input" id="field-d1e2-3" placeholder="I am..." /></div>
+        <div class="num-row"><div class="num-badge">5</div><input class="ex-input" id="field-d1e2-4" placeholder="I am..." /></div>
+      </div>
+      <button class="save-btn" id="sbtn-d1e2" onclick="saveEx('d1e2')">Save</button>
+    </div>
+  </div>
+
+  <!-- EX 3 -->
+  <div class="ex-card" id="card-d1e3">
+    <div class="ex-header" onclick="toggleEx('d1e3')">
+      <div class="ex-check" id="chk-d1e3"></div>
+      <div class="ex-title">Exercise 3 — The Pattern I'm Retiring</div>
+      <span class="ex-arrow" id="arr-d1e3">▼</span>
+    </div>
+    <div class="ex-body" id="body-d1e3" style="display:none">
+      <p class="ex-prompt">Complete this sentence:</p>
+      <div class="fill-box">
+        <p class="fill-sentence">"The pattern I am done carrying into my next chapter is <em>_______</em> because it has cost me <em>_______</em> and I am now choosing <em>_______</em> instead."</p>
+        <div style="margin-bottom:10px">
+          <div class="fill-field-label">The pattern</div>
+          <input class="ex-input" id="field-d1e3-0" placeholder="The pattern..." />
+        </div>
+        <div style="margin-bottom:10px">
+          <div class="fill-field-label">It has cost me</div>
+          <input class="ex-input" id="field-d1e3-1" placeholder="It has cost me..." />
+        </div>
+        <div>
+          <div class="fill-field-label">I am now choosing</div>
+          <input class="ex-input" id="field-d1e3-2" placeholder="I am now choosing..." />
+        </div>
+      </div>
+      <button class="save-btn" id="sbtn-d1e3" onclick="saveEx('d1e3')">Save</button>
+    </div>
+  </div>
+
+  <!-- COMPLETION CARD -->
+  <div class="complete-card" id="complete-card">
+    <canvas id="complete-canvas"></canvas>
+    <div class="complete-inner">
+      <div class="complete-accent">receive. trust. become.</div>
+      <div class="complete-title">Day 1 complete,<br><em>Queen.</em></div>
+      <div class="complete-body">You saw the patterns. You named what's been costing you. You declared what you're choosing instead. That took courage. Day 2 is waiting.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">@badass_alchemy · The Baddie Society on Skool</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────
+const TOTAL = 3;
+let state = JSON.parse(localStorage.getItem('id-detox-day1') || '{}');
+if (!state.saved) state.saved = {};
+if (!state.completed) state.completed = {};
+function saveState() { localStorage.setItem('id-detox-day1', JSON.stringify(state)); }
+
+// ── STARS ────────────────────────────────────────────────
+function drawStars(canvas, count) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || canvas.parentElement.offsetWidth || 680;
+  canvas.height = canvas.offsetHeight || canvas.parentElement.offsetHeight || 200;
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  for (let i=0;i<count;i++){
+    ctx.beginPath();
+    ctx.arc(Math.random()*W, Math.random()*H, Math.random()*1.1+0.2, 0, Math.PI*2);
+    ctx.fillStyle = Math.random()>.7 ? '#CFAEDC' : '#fff';
+    ctx.globalAlpha = Math.random()*.6+.2;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const g = ctx.createRadialGradient(W*.7,H*.3,0,W*.7,H*.3,W*.4);
+  g.addColorStop(0,'rgba(207,174,220,0.07)'); g.addColorStop(1,'transparent');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+}
+
+// ── PROGRESS ─────────────────────────────────────────────
+function updateProgress() {
+  const done = ['d1e1','d1e2','d1e3'].filter(id=>state.completed[id]).length;
+  const pct = Math.round((done/TOTAL)*100);
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-pct').textContent = done+'/'+TOTAL+' · '+pct+'%';
+  if (done === TOTAL) {
+    const card = document.getElementById('complete-card');
+    card.style.display = 'block';
+    drawStars(document.getElementById('complete-canvas'), 120);
+  }
+}
+
+// ── TOGGLE EXERCISE ───────────────────────────────────────
+function toggleEx(id) {
+  const body = document.getElementById('body-'+id);
+  const card = document.getElementById('card-'+id);
+  const arr  = document.getElementById('arr-'+id);
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  card.classList.toggle('open', !isOpen);
+  arr.textContent = isOpen ? '▼' : '▲';
+}
+
+// ── SAVE EXERCISE ─────────────────────────────────────────
+function saveEx(id) {
+  let val;
+  if (id === 'd1e1') {
+    val = document.getElementById('field-d1e1').value;
+  } else if (id === 'd1e2') {
+    val = [0,1,2,3,4].map(i => document.getElementById('field-d1e2-'+i).value);
+  } else if (id === 'd1e3') {
+    val = [0,1,2].map(i => document.getElementById('field-d1e3-'+i).value);
+  }
+  state.saved[id] = val;
+  state.completed[id] = true;
+  saveState();
+  const btn = document.getElementById('sbtn-'+id);
+  if (btn) { btn.textContent = '✦ Saved'; btn.classList.add('saved'); }
+  const chk = document.getElementById('chk-'+id);
+  if (chk) { chk.textContent = '✓'; chk.classList.add('done'); }
+  updateProgress();
+}
+
+// ── EXAMPLES TOGGLE ───────────────────────────────────────
+function toggleExamples(btn) {
+  const list = btn.nextElementSibling;
+  const open = list.style.display === 'flex';
+  list.style.display = open ? 'none' : 'flex';
+  btn.textContent = open ? '▼ See examples' : '▲ Hide examples';
+}
+
+// ── RESTORE SAVED STATE ───────────────────────────────────
+function restoreState() {
+  ['d1e1','d1e2','d1e3'].forEach(id => {
+    if (state.completed[id]) {
+      const chk = document.getElementById('chk-'+id);
+      const btn = document.getElementById('sbtn-'+id);
+      if (chk) { chk.textContent = '✓'; chk.classList.add('done'); }
+      if (btn) { btn.textContent = '✦ Saved'; btn.classList.add('saved'); }
+    }
+    if (state.saved[id]) {
+      if (id === 'd1e1') {
+        const f = document.getElementById('field-d1e1');
+        if (f) f.value = state.saved[id];
+      } else if (id === 'd1e2') {
+        state.saved[id].forEach((v,i) => {
+          const f = document.getElementById('field-d1e2-'+i);
+          if (f) f.value = v;
+        });
+      } else if (id === 'd1e3') {
+        state.saved[id].forEach((v,i) => {
+          const f = document.getElementById('field-d1e3-'+i);
+          if (f) f.value = v;
+        });
+      }
+    }
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  drawStars(document.getElementById('hero-canvas'), 160);
+  drawStars(document.getElementById('day-canvas'), 60);
+  restoreState();
+  updateProgress();
+});
+</script>
+</body>
+</html>
